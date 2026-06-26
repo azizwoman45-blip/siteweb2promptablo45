@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assistant Prompt IA - Création Professionnelle</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Styles spécifiques pour respecter les contraintes de dimensions demandées */
+        .menu-bar {
+            width: 12px; /* ~3mm de long */
+            height: 2px;
+            background-color: #000000;
+            transition: all 0.3s ease;
+        }
+        .menu-open .menu-bar:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+        .menu-open .menu-bar:nth-child(2) { opacity: 0; }
+        .menu-open .menu-bar:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+        
+        .menu-item-spacing {
+            margin-bottom: 15px; /* Éloignement de ~4mm entre les options */
+        }
+    </style>
+</head>
+<body id="app-body" class="bg-white text-slate-800 font-sans antialiased transition-colors duration-300">
+
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 transition-colors duration-300 id-header">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div class="bg-indigo-600 text-white p-2 rounded-lg">
+                    <i class="fa-solid fa-wand-magic-sparkles text-lg"></i>
+                </div>
+                <span class="text-xl font-bold tracking-tight text-slate-900 id-logo">PROMPT<span class="text-indigo-600">STUDIO</span></span>
+            </div>
+            
+            <button id="menu-toggle" class="flex flex-col justify-between h-[14px] w-[12px] cursor-pointer focus:outline-none z-50">
+                <span class="menu-bar"></span>
+                <span class="menu-bar"></span>
+                <span class="menu-bar"></span>
+            </button>
+        </div>
+    </header>
+
+    <div id="side-menu" class="hidden fixed top-16 right-4 w-64 bg-white border border-slate-200 rounded-xl shadow-xl z-50 p-4 transition-colors duration-300">
+        <ul class="flex flex-col">
+            <li class="menu-item-spacing">
+                <a href="#" id="btn-souvenirs" class="flex items-center gap-2 text-sm font-semibold hover:text-indigo-600 transition">
+                    <i class="fa-solid fa-clock-rotate-left"></i> Nos souvenirs
+                </a>
+            </li>
+            <li class="menu-item-spacing border-t border-slate-100 pt-3">
+                <div class="flex flex-col gap-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Paramètres</span>
+                    <button id="theme-toggle" class="flex items-center justify-between w-full text-sm font-semibold text-left hover:text-indigo-600 transition">
+                        <span>Mode Éclairage</span>
+                        <span id="theme-status" class="text-xs bg-slate-100 px-2 py-0.5 rounded text-slate-600">Clair</span>
+                    </button>
+                </div>
+            </li>
+            <li class="border-t border-slate-100 pt-3 flex items-center gap-3">
+                <div id="user-profile-container" class="flex items-center gap-2 text-sm font-semibold text-slate-500">
+                    <i class="fa-solid fa-circle-user text-lg"></i>
+                    <span id="profile-name">Non connecté</span>
+                </div>
+            </li>
+        </ul>
+    </div>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <section class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col h-[calc(100vh-12rem)] transition-colors duration-300 id-panel">
+                <div class="p-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between transition-colors duration-300 id-panel-header">
+                    <div class="flex items-center gap-3">
+                        <div class="w-3 h-3 rounded-full bg-green-500 animate-pulse"></div>
+                        <p class="text-sm font-semibold text-slate-700 id-panel-title">Assistant IA en ligne</p>
+                    </div>
+                </div>
+                
+                <div id="chat-container" class="p-6 flex-1 overflow-y-auto space-y-4 text-sm">
+                    <div class="flex gap-3 max-w-[85%]">
+                        <div class="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold shrink-0">IA</div>
+                        <div class="bg-slate-100 rounded-2xl p-4 text-slate-700 leading-relaxed id-chat-bubble">
+                            Bonjour ! Que souhaitez-vous créer aujourd'hui ? Décrivez votre projet (ex: *une affiche publicitaire*, *un plan d'affaires*) et je vais générer le prompt parfait pour vous.
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="p-4 border-t border-slate-200 bg-white transition-colors duration-300 id-input-area">
+                    <div class="relative flex items-center">
+                        <input type="text" id="user-input" placeholder="Décrivez votre idée ici en quelques mots et appuyez sur Entrée..." 
+                               class="w-full pl-4 pr-12 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500 focus:bg-white transition text-sm id-text-field">
+                        <button id="send-btn" class="absolute right-2 bg-indigo-600 hover:bg-indigo-700 text-white w-9 h-9 rounded-lg flex items-center justify-center transition shadow-sm">
+                            <i class="fa-solid fa-paper-plane text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="lg:col-span-5 space-y-6">
+                <div class="bg-gradient-to-br from-indigo-900 to-slate-900 rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
+                    <div class="absolute -right-10 -top-10 w-40 h-40 bg-indigo-500/10 rounded-full blur-2xl"></div>
+                    
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-lg flex items-center gap-2">
+                            <i class="fa-solid fa-terminal text-indigo-400 text-sm"></i> Prompt Optimisé
+                        </h3> 
+                        <button id="copy-btn" class="bg-white/10 hover:bg-white/20 text-white text-xs font-medium py-1.5 px-3 rounded-lg transition flex items-center gap-1.5">
+                            <i class="fa-regular fa-copy" id="copy-icon"></i> <span id="copy-text">Copier</span>
+                        </button>
+                    </div>
+                    <div class="bg-slate-950/60 border border-white/10 rounded-xl p-4 font-mono text-xs leading-relaxed text-indigo-200 min-h-[200px] whitespace-pre-wrap" id="prompt-output"><span class="text-slate-500 italic">Le prompt optimisé de haute précision apparaîtra ici après validation de votre idée...</span></div>
+                </div>
+
+                <div class="bg-amber-50/50 border border-amber-200/60 rounded-xl p-4 flex gap-3 id-tip-box">
+                    <i class="fa-solid fa-lightbulb text-amber-500 mt-0.5"></i>
+                    <div>
+                        <h4 class="text-sm font-semibold text-amber-900 id-tip-title">Astuce d'ingénierie</h4>
+                        <p class="text-xs text-amber-800 mt-1 leading-relaxed id-tip-text">
+                            Pour obtenir une image ou un texte parfait du premier coup, mentionnez toujours le **style**, le **contexte** et l'**objectif**.
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <div id="auth-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 duration-200">
+            <div class="text-center mb-6">
+                <h3 class="text-xl font-bold text-slate-900">Connexion requise</h3>
+                <p class="text-sm text-slate-500 mt-1">Connectez-vous pour envoyer votre message et sauvegarder vos souvenirs de discussion.</p>
+            </div>
+            
+            <form id="login-form" onsubmit="event.preventDefault();" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Adresse Email</label>
+                    <input type="email" id="auth-email" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-indigo-500" placeholder="exemple@domaine.com">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Code / Mot de passe</label>
+                    <input type="password" id="auth-password" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-indigo-500" placeholder="••••••••">
+                </div>
+                <button type="button" id="btn-submit-auth" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 rounded-lg text-sm transition">
+                    Continuer avec l'e-mail
+                </button>
+            </form>
+            
+            <div class="relative my-6 text-center">
+                <span class="absolute inset-x-0 top-1/2 h-px bg-slate-200 -z-10"></span>
+                <span class="bg-white px-3 text-xs text-slate-400 font-medium">OU</span>
+            </div>
+            
+            <button id="btn-google-auth" class="w-full flex items-center justify-center gap-3 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-medium py-2 px-4 rounded-lg text-sm transition shadow-sm">
+                <svg class="w-4 h-4" viewBox="0 0 24 24">
+                    <path fill="#EA4335" d="M12.24 10.285V14.4h6.887c-.275 1.565-1.88 4.604-6.887 4.604-4.33 0-7.866-3.577-7.866-8s3.536-8 7.866-8c2.46 0 4.105 1.025 5.047 1.926l3.227-3.227C18.29 1.516 15.483 0 12.24 0 5.48 0 0 5.48 0 12.24s5.48 12.24 12.24 12.24c7.05 0 11.732-4.957 11.732-11.934 0-.803-.086-1.414-.188-1.761H12.24z"/>
+                </svg>
+                Continuer avec Google
+            </button>
+            
+            <div id="google-accounts-list" class="hidden mt-4 pt-4 border-t border-slate-100 space-y-2">
+                <p class="text-xs font-bold text-slate-400 mb-2 uppercase">Choisissez un compte :</p>
+                <div class="account-item flex items-center gap-3 p-2 hover:bg-slate-50 rounded-lg cursor-pointer transition border border-transparent hover:border-slate-100" data-user="Abdoulaye Sawadogo" data-email="abdoulaye.saw@gmail.com">
+                    <div class="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold">AS</div>
+                    <div>
+                        <p class="text-xs font-semibold text-slate-800">Abdoulaye Sawadogo</p>
+                        <p class="text-[11px] text-slate-500">abdoulaye.saw@gmail.com</p>
+                    </div>
+                </div>
+                <div class="account-item flex items-center gap-3 p-2 hover:bg-slate-50 rounded-lg cursor-pointer transition border border-transparent hover:border-slate-100" data-user="Studio Creator" data-email="contact.pro@studio.com">
+                    <div class="w-7 h-7 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-bold">SC</div>
+                    <div>
+                        <p class="text-xs font-semibold text-slate-800">Studio Creator</p>
+                        <p class="text-[11px] text-slate-500">contact.pro@studio.com</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales d'état
+        let isAuthenticated = false;
+        let currentTheme = 'light'; // light ou dark
+
+        // Sélecteurs d'éléments du DOM
+        const chatContainer = document.getElementById('chat-container');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+        const promptOutput = document.getElementById('prompt-output');
+        const copyBtn = document.getElementById('copy-btn');
+        const copyText = document.getElementById('copy-text');
+        const copyIcon = document.getElementById('copy-icon');
+        
+        const menuToggle = document.getElementById('menu-toggle');
+        const sideMenu = document.getElementById('side-menu');
+        const authModal = document.getElementById('auth-modal');
+        const btnGoogleAuth = document.getElementById('btn-google-auth');
+        const googleAccountsList = document.getElementById('google-accounts-list');
+        const btnSubmitAuth = document.getElementById('btn-submit-auth');
+        const profileName = document.getElementById('profile-name');
+        const userProfileContainer = document.getElementById('user-profile-container');
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeStatus = document.getElementById('theme-status');
+        const appBody = document.getElementById('app-body');
+        const btnSouvenirs = document.getElementById('btn-souvenirs');
+
+        // Gestion du Menu à Trois Barres
+        menuToggle.addEventListener('click', () => {
+            menuToggle.classList.toggle('menu-open');
+            sideMenu.classList.toggle('hidden');
+        });
+
+        // Interception lors de l'interaction avec le champ d'écriture
+        userInput.addEventListener('focus', () => {
+            if (!isAuthenticated) {
+                authModal.classList.remove('hidden');
+                userInput.blur(); // Retire le focus du champ tant qu'on n'est pas identifié
+            }
+        });
+
+        // Déclenchement de l'affichage des comptes Google simulés
+        btnGoogleAuth.addEventListener('click', () => {
+            googleAccountsList.classList.remove('hidden');
+        });
+
+        // Sélection d'un compte Google simulé
+        document.querySelectorAll('.account-item').forEach(item => {
+            item.addEventListener('click', () => {
+                const userName = item.getAttribute('data-user');
+                const userEmail = item.getAttribute('data-email');
+                completeAuthentication(userName, userEmail);
+            });
+        });
+
+        // Validation par formulaire e-mail/code standard
+        btnSubmitAuth.addEventListener('click', () => {
+            const emailVal = document.getElementById('auth-email').value.trim();
+            if(emailVal) {
+                completeAuthentication(emailVal.split('@')[0], emailVal);
+            }
+        });
+
+        // Finalisation de l'état d'authentification
+        function completeAuthentication(name, email) {
+            isAuthenticated = true;
+            authModal.classList.add('hidden');
+            googleAccountsList.classList.add('hidden');
+            
+            // Mise à jour de l'affichage du profil dans le menu de droite
+            profileName.textContent = name;
+            userProfileContainer.className = "flex items-center gap-2 text-sm font-semibold text-indigo-600";
+            userProfileContainer.innerHTML = `<i class="fa-solid fa-circle-user text-lg"></i> <div><p class="leading-none text-xs text-slate-800 id-p-name">${name}</p><p class="text-[10px] text-slate-400 font-normal">${email}</p></div>`;
+            
+            // Notification de succès dans la console ou retour utilisateur
+            appendMessage('IA', `Ravi de vous revoir, ${name} ! Votre compte est connecté et vos sessions seront conservées. Vous pouvez maintenant soumettre votre idée.`, 'bg-slate-100 text-slate-700 rounded-bl-none id-chat-bubble');
+            userInput.focus();
+        }
+
+        // Gestion du commutateur Thème Clair / Noir Clair (Dark Mode)
+        themeToggle.addEventListener('click', () => {
+            if (currentTheme === 'light') {
+                currentTheme = 'dark';
+                themeStatus.textContent = 'Sombre';
+                themeStatus.className = "text-xs bg-indigo-600 px-2 py-0.5 rounded text-white";
+                
+                // Application des classes sombres (fond noir clair, textes très blancs)
+                appBody.classList.remove('bg-white', 'text-slate-800');
+                appBody.classList.add('bg-slate-900', 'text-slate-100');
+                
+                // Ajustements des éléments d'interface secondaires
+                document.querySelector('.id-header')?.classList.add('bg-slate-900', 'border-slate-800');
+                document.querySelector('.id-logo')?.classList.add('text-white');
+                sideMenu.classList.add('bg-slate-800', 'border-slate-700', 'text-white');
+                document.querySelectorAll('.id-panel').forEach(el => el.classList.add('bg-slate-800', 'border-slate-700'));
+                document.querySelectorAll('.id-panel-header').forEach(el => el.classList.add('bg-slate-800', 'border-slate-700'));
+                document.querySelectorAll('.id-panel-title').forEach(el => el.classList.add('text-slate-200'));
+                document.querySelectorAll('.id-input-area').forEach(el => el.classList.add('bg-slate-800', 'border-slate-700'));
+                document.querySelectorAll('.id-text-field').forEach(el => el.className = "w-full pl-4 pr-12 py-3 bg-slate-700 border border-slate-600 rounded-xl focus:outline-none focus:border-indigo-500 text-white text-sm");
+                document.querySelectorAll('.id-chat-bubble').forEach(el => el.classList.add('bg-slate-700', 'text-white'));
+                document.querySelectorAll('.id-tip-box').forEach(el => el.className = "bg-slate-800 border border-slate-700 rounded-xl p-4 flex gap-3 id-tip-box");
+                document.querySelectorAll('.id-tip-title').forEach(el => el.className = "text-sm font-semibold text-slate-200 id-tip-title");
+                document.querySelectorAll('.id-tip-text').forEach(el => el.className = "text-xs text-slate-400 mt-1 leading-relaxed id-tip-text");
+                document.querySelectorAll('.id-p-name').forEach(el => el.className = "leading-none text-xs text-white id-p-name");
+                document.querySelectorAll('.menu-bar').forEach(el => el.style.backgroundColor = '#FFFFFF');
+            } else {
+                currentTheme = 'light';
+                themeStatus.textContent = 'Clair';
+                themeStatus.className = "text-xs bg-slate-100 px-2 py-0.5 rounded text-slate-600";
+                
+                // Retour aux classes de base (Clair)
+                appBody.classList.remove('bg-slate-900', 'text-slate-100');
+                appBody.classList.add('bg-white', 'text-slate-800');
+                
+                document.querySelector('.id-header')?.classList.remove('bg-slate-900', 'border-slate-800');
+                document.querySelector('.id-logo')?.classList.remove('text-white');
+                sideMenu.classList.remove('bg-slate-800', 'border-slate-700', 'text-white');
+                document.querySelectorAll('.id-panel').forEach(el => el.classList.remove('bg-slate-800', 'border-slate-700'));
+                document.querySelectorAll('.id-panel-header').forEach(el => el.classList.remove('bg-slate-800', 'border-slate-700'));
+                document.querySelectorAll('.id-panel-title').forEach(el => el.classList.remove('text-slate-200'));
+                document.querySelectorAll('.id-input-area').forEach(el => el.classList.remove('bg-slate-800', 'border-slate-700'));
+                document.querySelectorAll('.id-text-field').forEach(el => el.className = "w-full pl-4 pr-12 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500 focus:bg-white transition text-sm id-text-field");
+                document.querySelectorAll('.id-chat-bubble').forEach(el => el.classList.remove('bg-slate-700', 'text-white'));
+                document.querySelectorAll('.id-tip-box').forEach(el => el.className = "bg-amber-50/50 border border-amber-200/60 rounded-xl p-4 flex gap-3 id-tip-box");
+                document.querySelectorAll('.id-tip-title').forEach(el => el.className = "text-sm font-semibold text-amber-900 id-tip-title");
+                document.querySelectorAll('.id-tip-text').forEach(el => el.className = "text-xs text-amber-800 mt-1 leading-relaxed id-tip-text");
+                document.querySelectorAll('.id-p-name').forEach(el => el.className = "leading-none text-xs text-slate-800 id-p-name");
+                document.querySelectorAll('.menu-bar').forEach(el => el.style.backgroundColor = '#000000');
+            }
+        });
+
+        // Alerte souvenirs pour l'historique de discussion
+        btnSouvenirs.addEventListener('click', (e) => {
+            e.preventDefault();
+            if(!isAuthenticated) {
+                authModal.classList.remove('hidden');
+            } else {
+                alert("Chargement de vos anciennes discussions enregistrées...");
+            }
+        });
+
+        // Fonction pour envoyer le message
+        function handleSend() {
+            if (!isAuthenticated) {
+                authModal.classList.remove('hidden');
+                return;
+            }
+            
+            const text = userInput.value.trim();
+            if (!text) return;
+
+            const bubbleBg = currentTheme === 'dark' ? 'bg-indigo-600 text-white' : 'bg-indigo-600 text-white';
+            appendMessage('Moi', text, `${bubbleBg} self-end ml-auto rounded-br-none`);
+            userInput.value = '';
+
+            setTimeout(() => {
+                let optimizedPrompt = "";
+                const lowerText = text.toLowerCase();
+                
+                if (lowerText.includes('affiche') || lowerText.includes('image') || lowerText.includes('design') || lowerText.includes('photo')) {
+                    optimizedPrompt = `[MODE IMAGE COMPORTEMENT] Act as a professional graphic designer.\n\nCreate a high-precision commercial advertisement poster for: "${text}".\n\n- Style: Modern, clean, professional layouts.\n- Technical specifications: 8k resolution, photorealistic studio lighting, sharp focus, vivid colors.\n- Composition: Balanced typography workspace, central product alignment, premium textures.\n- Negative prompt: Blurry, low quality, distorted text, cheap look.`;
+                } else if (lowerText.includes('business') || lowerText.includes('plan') || lowerText.includes('logiciel') || lowerText.includes('entreprise')) {
+                    optimizedPrompt = `[MODE STRATÉGIE BUSINESS] Agis en tant qu'expert en ingénierie d'affaires et consultant senior.\n\nRédige une structure de projet chirurgicale et percutante pour : "${text}".\n\nContraintes strictes à respecter :\n1. Analyse de la cible et proposition de valeur claire.\n2. Stratégie d'approche commerciale (B2B/B2C).\n3. Modèle économique et points de différenciation.\n\nFormat de réponse : Professionnel, direct, structuré avec des puces claires.`;
+                } else {
+                    optimizedPrompt = `[MODE OPTIMISATION GÉNÉRALE] Agis en tant qu'ingénieur de prompt expert.\n\nPrends la demande brute suivante et transforme-la en une instruction claire, itérative et hautement productive pour n'importe quelle IA :\n\nDemande d'origine : "${text}"\n\nStructure attendue : Contexte global -> Objectif précis -> Contraintes de style -> Éléments à éviter absolument.`;
+                }
+
+                promptOutput.textContent = optimizedPrompt;
+                promptOutput.classList.remove('text-slate-500', 'italic');
+
+                const replyBg = currentTheme === 'dark' ? 'bg-slate-700 text-slate-100 id-chat-bubble' : 'bg-slate-100 text-slate-700 rounded-bl-none id-chat-bubble';
+                appendMessage('IA', 'Votre prompt a été généré avec succès ! Regardez le panneau de droite. Copiez-le et utilisez-le directement.', replyBg);
+            }, 500);
+        }
+
+        // Fonction pour injecter une bulle de message
+        function appendMessage(sender, text, classes) {
+            const msgWrapper = document.createElement('div');
+            msgWrapper.className = `flex gap-3 max-w-[85%] ${sender === 'Moi' ? 'ml-auto justify-end' : ''}`;
+            
+            const avatar = sender === 'IA' 
+                ? '<div class="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold shrink-0">IA</div>' 
+                : '';
+            
+            msgWrapper.innerHTML = `
+                ${avatar}
+                <div class="${classes} rounded-2xl p-4 leading-relaxed shadow-sm text-sm">
+                    ${text}
+                </div>
+            `;
+            chatContainer.appendChild(msgWrapper);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // Événements d'envoi
+        sendBtn.addEventListener('click', handleSend);
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleSend();
+        });
+
+        // Presse-papier
+        copyBtn.addEventListener('click', () => {
+            const textToCopy = promptOutput.textContent;
+            if (textToCopy.includes('apparaîtra ici')) return;
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                copyText.textContent = "Copié !";
+                copyIcon.className = "fa-solid fa-check text-green-400";
+                copyBtn.classList.add('bg-green-600/20');
+                setTimeout(() => {
+                    copyText.textContent = "Copier";
+                    copyIcon.className = "fa-regular fa-copy";
+                    copyBtn.classList.remove('bg-green-600/20');
+                }, 2000);
+            });
+        });
+    </script>
+</body>
+</html>
